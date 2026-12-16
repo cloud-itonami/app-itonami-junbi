@@ -2,30 +2,39 @@
   "actionTypes": {
     "approve-cbdc-activation": {
       "apiName": "approve-cbdc-activation",
-      "description": "Record a Council Lv7+ unanimous vote authorizing actual e-CNY activation for a jurisdiction.",
+      "description": "Approve a CBDC attestation for activation, requiring council Lv7+ unanimity per ADR-2607021800.",
       "displayName": "Approve CBDC Activation",
       "operations": [
         {
-          "objectTypeApiName": "GovernanceCouncil",
+          "objectTypeApiName": "CbdcAttestation",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "authorityLevel": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "AuthorityLevel",
-          "required": true,
-          "typeClasses": []
-        },
-        "councilId": {
+        "attestationDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CouncilId",
+          "displayName": "AttestationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cbdcIssuer": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CbdcIssuer",
           "required": true,
           "typeClasses": []
         },
@@ -118,30 +127,48 @@
             }
           }
         },
-        "lastConvenedAt": {
+        "isApproved": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsApproved",
+          "required": false,
+          "typeClasses": []
+        },
+        "jurisdictionCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "JurisdictionCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "submittedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastConvenedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "memberCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "MemberCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "quorumThreshold": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "QuorumThreshold",
+          "displayName": "SubmittedAt",
           "required": false,
           "typeClasses": []
         },
@@ -167,32 +194,41 @@
       "rid": "ri.action.approve-cbdc-activation",
       "status": "ACTIVE"
     },
-    "intake-cbdc-attestation": {
-      "apiName": "intake-cbdc-attestation",
-      "description": "Record an oracle-observed CBDC attestation for a Tier 2 reserve asset, triggering governance review.",
-      "displayName": "Intake CBDC Attestation",
+    "capture-chain-observation": {
+      "apiName": "capture-chain-observation",
+      "description": "Record a read-only on-chain state observation via kotoba read+verify posture.",
+      "displayName": "Capture Chain Observation",
       "operations": [
         {
-          "objectTypeApiName": "CbdCattestation",
+          "objectTypeApiName": "ChainObservation",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "attestationId": {
+        "blockNumber": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "AttestationId",
+          "displayName": "BlockNumber",
           "required": true,
           "typeClasses": []
         },
-        "cbdcCurrency": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CbdcCurrency",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chainId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChainId",
           "required": true,
           "typeClasses": []
         },
@@ -294,15 +330,6 @@
           "required": false,
           "typeClasses": []
         },
-        "jurisdictionCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "JurisdictionCode",
-          "required": true,
-          "typeClasses": []
-        },
         "observedAt": {
           "dataType": {
             "type": "timestamp"
@@ -312,12 +339,30 @@
           "required": false,
           "typeClasses": []
         },
-        "operatorWalletRef": {
+        "observedBalance": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ObservedBalance",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OperatorWalletRef",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -340,27 +385,45 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.intake-cbdc-attestation",
+      "rid": "ri.action.capture-chain-observation",
       "status": "ACTIVE"
     },
-    "post-ledger-entry": {
-      "apiName": "post-ledger-entry",
-      "description": "Create a double-entry ledger record for a reserve movement, delegated to the toritate sibling actor.",
-      "displayName": "Post Ledger Entry",
+    "intake-cbdc-attestation": {
+      "apiName": "intake-cbdc-attestation",
+      "description": "Submit a CBDC instrument attestation for governance review with execution mode and jurisdiction binding.",
+      "displayName": "Intake CBDC Attestation",
       "operations": [
         {
-          "objectTypeApiName": "LedgerEntry",
+          "objectTypeApiName": "CbdcAttestation",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "amount": {
+        "attestationDigest": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Amount",
+          "displayName": "AttestationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
+          "typeClasses": []
+        },
+        "cbdcIssuer": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CbdcIssuer",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -369,33 +432,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "creditAccount": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CreditAccount",
-          "required": true,
-          "typeClasses": []
-        },
-        "currencyCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CurrencyCode",
-          "required": false,
-          "typeClasses": []
-        },
-        "debitAccount": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DebitAccount",
           "required": true,
           "typeClasses": []
         },
@@ -414,15 +450,6 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "entryId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntryId",
           "required": true,
           "typeClasses": []
         },
@@ -488,12 +515,251 @@
             }
           }
         },
+        "isApproved": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsApproved",
+          "required": false,
+          "typeClasses": []
+        },
+        "jurisdictionCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "JurisdictionCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "submittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SubmittedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.intake-cbdc-attestation",
+      "status": "ACTIVE"
+    },
+    "post-ledger-entry": {
+      "apiName": "post-ledger-entry",
+      "description": "Post a balanced double-entry record to the junbi treasury ledger.",
+      "displayName": "Post Ledger Entry",
+      "operations": [
+        {
+          "objectTypeApiName": "LedgerEntry",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "amount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Amount",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "creditAccount": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CreditAccount",
+          "required": true,
+          "typeClasses": []
+        },
+        "currencyCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CurrencyCode",
+          "required": false,
+          "typeClasses": []
+        },
+        "debitAccount": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DebitAccount",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isBalanced": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsBalanced",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "postedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "PostedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -521,7 +787,7 @@
     },
     "recalculate-basket-weight": {
       "apiName": "recalculate-basket-weight",
-      "description": "Recompute the HAKARI basket total weight and valuation based on current reserve asset holdings.",
+      "description": "Recalculate the SDR-style weight distribution across all reserve assets in the HAKARI basket.",
       "displayName": "Recalculate Basket Weight",
       "operations": [
         {
@@ -530,13 +796,31 @@
         }
       ],
       "parameters": {
-        "basketId": {
+        "basketVersion": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BasketVersion",
+          "required": false,
+          "typeClasses": []
+        },
+        "basketWeightJson": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BasketId",
+          "displayName": "BasketWeightJson",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -637,13 +921,31 @@
           "required": false,
           "typeClasses": []
         },
-        "referenceDate": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recalculatedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ReferenceDate",
+          "displayName": "RecalculatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "totalWeight": {
@@ -672,15 +974,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "valuationMethod": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValuationMethod",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.recalculate-basket-weight",
@@ -688,7 +981,7 @@
     },
     "register-reserve-asset": {
       "apiName": "register-reserve-asset",
-      "description": "Register a new fiat-backed currency into the reserve treasury with custody tier and basket weight assignment.",
+      "description": "Register a new fiat-backed currency into the etzhayyim reserve treasury with custody tier and issuer metadata.",
       "displayName": "Register Reserve Asset",
       "operations": [
         {
@@ -697,21 +990,21 @@
         }
       ],
       "parameters": {
-        "assetCode": {
+        "assetSymbol": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AssetCode",
+          "displayName": "AssetSymbol",
           "required": true,
           "typeClasses": []
         },
-        "basketWeight": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BasketWeight",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -724,12 +1017,12 @@
           "required": true,
           "typeClasses": []
         },
-        "custodyMode": {
+        "custodyAddress": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CustodyMode",
+          "displayName": "CustodyAddress",
           "required": false,
           "typeClasses": []
         },
@@ -822,6 +1115,15 @@
             }
           }
         },
+        "isEgressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsEgressPermitted",
+          "required": false,
+          "typeClasses": []
+        },
         "issuerOrganization": {
           "dataType": {
             "type": "string"
@@ -831,12 +1133,30 @@
           "required": true,
           "typeClasses": []
         },
-        "lastVerifiedAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastVerifiedAt",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reserveQuantity": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ReserveQuantity",
           "required": false,
           "typeClasses": []
         },
@@ -865,117 +1185,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-junbi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
-    "CbdCattestation": {
+    "CbdcAttestation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -984,28 +1296,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "reserveAssets",
+          "apiName": "cbdcAttestations",
           "cardinality": "MANY",
-          "displayName": "reserveAssets",
-          "linkTypeRid": "ri.CbdCattestation.cbdc-attestation-for-asset.ReserveAsset",
+          "displayName": "cbdcAttestations",
+          "linkTypeRid": "ri.CbdcAttestation.cbdc-attestation-for-reserve-asset.ReserveAsset",
           "objectTypeApiName": "ReserveAsset",
           "status": "ACTIVE"
         },
         {
-          "apiName": "overseeingCouncil",
+          "apiName": "cbdcAttestations",
           "cardinality": "ONE",
-          "displayName": "overseeingCouncil",
+          "displayName": "cbdcAttestations",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GovernanceCouncil.council-oversees-attestation.CbdCattestation",
+          "linkTypeRid": "ri.GovernanceCouncil.governance-council-approves-cbdc-attestation.CbdcAttestation",
           "objectTypeApiName": "GovernanceCouncil",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "CbdCattestation",
+        "apiName": "CbdcAttestation",
         "datasources": [],
-        "description": "An attestation record observed by the oracle for a CBDC reserve asset, used for intake and governance review.",
+        "description": "An attestation record for a CBDC instrument (e-CNY or digital euro) submitted for governance review.",
         "displayName": "CBDC Attestation",
         "icon": {
           "color": "#2D72D2",
@@ -1015,24 +1327,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "attestationId": {
+          "attestationDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AttestationId",
-            "rid": "ri.CbdCattestation.attestationId",
+            "displayName": "AttestationDigest",
+            "rid": "ri.CbdcAttestation.attestationDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cbdcCurrency": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CbdcCurrency",
-            "rid": "ri.CbdCattestation.cbdcCurrency",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CbdcAttestation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cbdcIssuer": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CbdcIssuer",
+            "rid": "ri.CbdcAttestation.cbdcIssuer",
             "status": {
               "type": "active"
             },
@@ -1044,7 +1368,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.CbdCattestation.createdAt",
+            "rid": "ri.CbdcAttestation.createdAt",
             "status": {
               "type": "active"
             },
@@ -1056,7 +1380,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.CbdCattestation.egressPermitted",
+            "rid": "ri.CbdcAttestation.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1068,7 +1392,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.CbdCattestation.entityId",
+            "rid": "ri.CbdcAttestation.entityId",
             "status": {
               "type": "active"
             },
@@ -1080,7 +1404,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.CbdCattestation.executionMode",
+            "rid": "ri.CbdcAttestation.executionMode",
             "status": {
               "type": "active"
             },
@@ -1092,19 +1416,19 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.CbdCattestation.governanceStatus",
+            "rid": "ri.CbdcAttestation.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "isApproved": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.CbdCattestation.isVerified",
+            "displayName": "IsApproved",
+            "rid": "ri.CbdcAttestation.isApproved",
             "status": {
               "type": "active"
             },
@@ -1116,31 +1440,43 @@
               "type": "string"
             },
             "displayName": "JurisdictionCode",
-            "rid": "ri.CbdCattestation.jurisdictionCode",
+            "rid": "ri.CbdcAttestation.jurisdictionCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ObservedAt",
-            "rid": "ri.CbdCattestation.observedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "operatorWalletRef": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OperatorWalletRef",
-            "rid": "ri.CbdCattestation.operatorWalletRef",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CbdcAttestation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CbdcAttestation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "submittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SubmittedAt",
+            "rid": "ri.CbdcAttestation.submittedAt",
             "status": {
               "type": "active"
             },
@@ -1152,7 +1488,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.CbdCattestation.updatedAt",
+            "rid": "ri.CbdcAttestation.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1164,7 +1500,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.CbdCattestation.validationDigest",
+            "rid": "ri.CbdcAttestation.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1172,7 +1508,7 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.CbdCattestation",
+        "rid": "ri.CbdcAttestation",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
@@ -1181,7 +1517,7 @@
     "ChainObservation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1190,10 +1526,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "reserveAssets",
+          "apiName": "chainObservations",
           "cardinality": "MANY",
-          "displayName": "reserveAssets",
-          "linkTypeRid": "ri.ChainObservation.chain-observation-of-asset.ReserveAsset",
+          "displayName": "chainObservations",
+          "linkTypeRid": "ri.ChainObservation.chain-observation-for-reserve-asset.ReserveAsset",
           "objectTypeApiName": "ReserveAsset",
           "status": "ACTIVE"
         }
@@ -1202,7 +1538,7 @@
         "aliases": [],
         "apiName": "ChainObservation",
         "datasources": [],
-        "description": "A read-only observation of Base L2 chain state captured through kotoba's injected ITransport.",
+        "description": "A read-only observation of on-chain state captured via kotoba read+verify posture (no keys, no signing).",
         "displayName": "Chain Observation",
         "icon": {
           "color": "#2D72D2",
@@ -1218,6 +1554,18 @@
             },
             "displayName": "BlockNumber",
             "rid": "ri.ChainObservation.blockNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ChainObservation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1308,24 +1656,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ObservationId",
-            "rid": "ri.ChainObservation.observationId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "observedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "ObservedAt",
             "rid": "ri.ChainObservation.observedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observedBalance": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ObservedBalance",
+            "rid": "ri.ChainObservation.observedBalance",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ChainObservation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ChainObservation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1366,7 +1738,7 @@
     "GovernanceCouncil": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1375,11 +1747,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "attestations",
+          "apiName": "councils",
           "cardinality": "MANY",
-          "displayName": "attestations",
-          "linkTypeRid": "ri.GovernanceCouncil.council-oversees-attestation.CbdCattestation",
-          "objectTypeApiName": "CbdCattestation",
+          "displayName": "councils",
+          "linkTypeRid": "ri.GovernanceCouncil.governance-council-approves-cbdc-attestation.CbdcAttestation",
+          "objectTypeApiName": "CbdcAttestation",
           "status": "ACTIVE"
         }
       ],
@@ -1387,7 +1759,7 @@
         "aliases": [],
         "apiName": "GovernanceCouncil",
         "datasources": [],
-        "description": "A governance body with tiered authority levels that approves treasury actions including CBDC activation.",
+        "description": "A governance body responsible for approving CBDC activations and reserve policy changes under ADR-2607021800.",
         "displayName": "Governance Council",
         "icon": {
           "color": "#2D72D2",
@@ -1397,24 +1769,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authorityLevel": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AuthorityLevel",
-            "rid": "ri.GovernanceCouncil.authorityLevel",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GovernanceCouncil.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "councilId": {
+          "councilLevel": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "CouncilId",
-            "rid": "ri.GovernanceCouncil.councilId",
+            "displayName": "CouncilLevel",
+            "rid": "ri.GovernanceCouncil.councilLevel",
             "status": {
               "type": "active"
             },
@@ -1481,6 +1853,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.GovernanceCouncil.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "lastConvenedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1505,12 +1889,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GovernanceCouncil.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "quorumThreshold": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "QuorumThreshold",
             "rid": "ri.GovernanceCouncil.quorumThreshold",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GovernanceCouncil.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1551,7 +1959,7 @@
     "HakariBasketUnit": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1560,11 +1968,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "constituentAssets",
-          "cardinality": "ONE",
-          "displayName": "constituentAssets",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ReserveAsset.reserve-asset-in-basket.HakariBasketUnit",
+          "apiName": "basketUnits",
+          "cardinality": "MANY",
+          "displayName": "basketUnits",
+          "linkTypeRid": "ri.HakariBasketUnit.reserve-asset-in-basket.ReserveAsset",
           "objectTypeApiName": "ReserveAsset",
           "status": "ACTIVE"
         }
@@ -1583,12 +1990,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "basketId": {
+          "basketVersion": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "BasketVersion",
+            "rid": "ri.HakariBasketUnit.basketVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "basketWeightJson": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BasketId",
-            "rid": "ri.HakariBasketUnit.basketId",
+            "displayName": "BasketWeightJson",
+            "rid": "ri.HakariBasketUnit.basketWeightJson",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HakariBasketUnit.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1667,12 +2098,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "referenceDate": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HakariBasketUnit.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recalculatedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ReferenceDate",
-            "rid": "ri.HakariBasketUnit.referenceDate",
+            "displayName": "RecalculatedAt",
+            "rid": "ri.HakariBasketUnit.recalculatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HakariBasketUnit.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1714,18 +2169,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "valuationMethod": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValuationMethod",
-            "rid": "ri.HakariBasketUnit.valuationMethod",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.HakariBasketUnit",
@@ -1737,7 +2180,7 @@
     "LedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1746,10 +2189,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "reserveAssets",
+          "apiName": "ledgerEntries",
           "cardinality": "MANY",
-          "displayName": "reserveAssets",
-          "linkTypeRid": "ri.LedgerEntry.ledger-entry-for-asset.ReserveAsset",
+          "displayName": "ledgerEntries",
+          "linkTypeRid": "ri.LedgerEntry.ledger-entry-for-reserve-asset.ReserveAsset",
           "objectTypeApiName": "ReserveAsset",
           "status": "ACTIVE"
         }
@@ -1758,7 +2201,7 @@
         "aliases": [],
         "apiName": "LedgerEntry",
         "datasources": [],
-        "description": "A double-entry accounting record maintained by the toritate sibling actor for reserve movements.",
+        "description": "A single double-entry ledger record within the junbi treasury accounting system.",
         "displayName": "Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1774,6 +2217,18 @@
             },
             "displayName": "Amount",
             "rid": "ri.LedgerEntry.amount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LedgerEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1852,18 +2307,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntryId",
-            "rid": "ri.LedgerEntry.entryId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1888,12 +2331,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isBalanced": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsBalanced",
+            "rid": "ri.LedgerEntry.isBalanced",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LedgerEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "postedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "PostedAt",
             "rid": "ri.LedgerEntry.postedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1934,7 +2413,7 @@
     "ReserveAsset": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1943,38 +2422,57 @@
       },
       "linkTypes": [
         {
-          "apiName": "basketUnits",
-          "cardinality": "MANY",
-          "displayName": "basketUnits",
-          "linkTypeRid": "ri.ReserveAsset.reserve-asset-in-basket.HakariBasketUnit",
+          "apiName": "reserveAssets",
+          "cardinality": "ONE",
+          "displayName": "reserveAssets",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.HakariBasketUnit.reserve-asset-in-basket.ReserveAsset",
           "objectTypeApiName": "HakariBasketUnit",
           "status": "ACTIVE"
         },
         {
-          "apiName": "attestations",
+          "apiName": "reserveAssetsRef2",
           "cardinality": "ONE",
-          "displayName": "attestations",
+          "displayName": "reserveAssetsRef2",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CbdCattestation.cbdc-attestation-for-asset.ReserveAsset",
-          "objectTypeApiName": "CbdCattestation",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "ledgerEntries",
-          "cardinality": "ONE",
-          "displayName": "ledgerEntries",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LedgerEntry.ledger-entry-for-asset.ReserveAsset",
+          "linkTypeRid": "ri.LedgerEntry.ledger-entry-for-reserve-asset.ReserveAsset",
           "objectTypeApiName": "LedgerEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "observations",
+          "apiName": "reserveAssetsRef3",
           "cardinality": "ONE",
-          "displayName": "observations",
+          "displayName": "reserveAssetsRef3",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ChainObservation.chain-observation-of-asset.ReserveAsset",
+          "linkTypeRid": "ri.CbdcAttestation.cbdc-attestation-for-reserve-asset.ReserveAsset",
+          "objectTypeApiName": "CbdcAttestation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "reserveAssetsRef4",
+          "cardinality": "ONE",
+          "displayName": "reserveAssetsRef4",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ChainObservation.chain-observation-for-reserve-asset.ReserveAsset",
           "objectTypeApiName": "ChainObservation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.junbi-reserve-treasury-to-repository-anchor.ReserveAsset",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.junbi-reserve-treasury-to-canonical-parent.ReserveAsset",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1982,7 +2480,7 @@
         "aliases": [],
         "apiName": "ReserveAsset",
         "datasources": [],
-        "description": "A fiat-backed currency held in the etzhayyim reserve treasury, either on-chain (Tier 1) or CBDC (Tier 2).",
+        "description": "A fiat-backed currency held in the etzhayyim reserve treasury (Tier 1 on-chain stablecoins or Tier 2 CBDC instruments).",
         "displayName": "Reserve Asset",
         "icon": {
           "color": "#2D72D2",
@@ -1992,24 +2490,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assetCode": {
+          "assetSymbol": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AssetCode",
-            "rid": "ri.ReserveAsset.assetCode",
+            "displayName": "AssetSymbol",
+            "rid": "ri.ReserveAsset.assetSymbol",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "basketWeight": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "BasketWeight",
-            "rid": "ri.ReserveAsset.basketWeight",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ReserveAsset.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2028,12 +2526,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "custodyMode": {
+          "custodyAddress": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CustodyMode",
-            "rid": "ri.ReserveAsset.custodyMode",
+            "displayName": "CustodyAddress",
+            "rid": "ri.ReserveAsset.custodyAddress",
             "status": {
               "type": "active"
             },
@@ -2100,6 +2598,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isEgressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsEgressPermitted",
+            "rid": "ri.ReserveAsset.isEgressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "issuerOrganization": {
             "dataType": {
               "type": "string"
@@ -2112,12 +2622,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastVerifiedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastVerifiedAt",
-            "rid": "ri.ReserveAsset.lastVerifiedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ReserveAsset.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ReserveAsset.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reserveQuantity": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ReserveQuantity",
+            "rid": "ri.ReserveAsset.reserveQuantity",
             "status": {
               "type": "active"
             },
@@ -2154,54 +2688,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "junbiReserveTreasuryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "junbiReserveTreasuryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.junbi-reserve-treasury-to-repository-anchor.ReserveAsset",
+          "objectTypeApiName": "ReserveAsset",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "junbiReserveTreasuryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "junbiReserveTreasuryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.junbi-reserve-treasury-to-canonical-parent.ReserveAsset",
+          "objectTypeApiName": "ReserveAsset",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiJunbi",
-    "description": "Ontology for etzhayyim's fiat-backed reserve treasury and HAKARI basket-unit-of-account system, covering reserve assets, CBDC attestation, governance tiers, and accounting ledgers.",
+    "description": "Ontology for etzhayyim's fiat-backed reserve treasury and HAKARI basket-unit-of-account system, covering reserve assets, CBDC attestations, ledger entries, governance decisions, and on-chain observati",
     "displayName": "Junbi Reserve Treasury Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-junbi-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

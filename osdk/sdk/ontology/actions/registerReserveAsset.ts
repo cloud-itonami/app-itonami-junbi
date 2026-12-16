@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerReserveAsset {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assetCode: {
-      displayName: 'AssetCode';
+    assetSymbol: {
+      displayName: 'AssetSymbol';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    basketWeight: {
-      displayName: 'BasketWeight';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,8 +29,8 @@ export namespace registerReserveAsset {
       nullable: false;
       type: 'timestamp';
     };
-    custodyMode: {
-      displayName: 'CustodyMode';
+    custodyAddress: {
+      displayName: 'CustodyAddress';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -65,17 +65,35 @@ export namespace registerReserveAsset {
       nullable: false;
       type: 'string';
     };
+    isEgressPermitted: {
+      displayName: 'IsEgressPermitted';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     issuerOrganization: {
       displayName: 'IssuerOrganization';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    lastVerifiedAt: {
-      displayName: 'LastVerifiedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reserveQuantity: {
+      displayName: 'ReserveQuantity';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,16 +110,16 @@ export namespace registerReserveAsset {
   };
 
   /**
-   * Register a new fiat-backed currency into the reserve treasury with custody tier and basket weight assignment.
+   * Register a new fiat-backed currency into the etzhayyim reserve treasury with custody tier and issuer metadata.
    */
   export interface Params {
-    readonly assetCode: ActionParam.PrimitiveType<'string'>;
+    readonly assetSymbol: ActionParam.PrimitiveType<'string'>;
 
-    readonly basketWeight?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly custodyMode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly custodyAddress?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly custodyTier: ActionParam.PrimitiveType<'integer'>;
 
@@ -113,9 +131,15 @@ export namespace registerReserveAsset {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isEgressPermitted?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly issuerOrganization: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly reserveQuantity?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace registerReserveAsset {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new fiat-backed currency into the reserve treasury with custody tier and basket weight assignment.
+     * Register a new fiat-backed currency into the etzhayyim reserve treasury with custody tier and issuer metadata.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerReserveAsset.Params,
@@ -140,30 +164,33 @@ export namespace registerReserveAsset {
 }
 
 /**
- * Register a new fiat-backed currency into the reserve treasury with custody tier and basket weight assignment.
+ * Register a new fiat-backed currency into the etzhayyim reserve treasury with custody tier and issuer metadata.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} assetCode
- * @param {ActionParam.PrimitiveType<"double">} [basketWeight]
+ * @param {ActionParam.PrimitiveType<"string">} assetSymbol
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [custodyMode]
+ * @param {ActionParam.PrimitiveType<"string">} [custodyAddress]
  * @param {ActionParam.PrimitiveType<"integer">} custodyTier
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEgressPermitted]
  * @param {ActionParam.PrimitiveType<"string">} issuerOrganization
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [reserveQuantity]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerReserveAsset extends ActionDefinition<registerReserveAsset.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerReserveAsset';
-    description: 'Register a new fiat-backed currency into the reserve treasury with custody tier and basket weight assignment.';
+    description: 'Register a new fiat-backed currency into the etzhayyim reserve treasury with custody tier and issuer metadata.';
     displayName: 'Register Reserve Asset';
     modifiedEntities: {
       ReserveAsset: {

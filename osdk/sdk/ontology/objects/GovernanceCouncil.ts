@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CbdCattestation } from './CbdCattestation.js';
+import type { CbdcAttestation } from './CbdcAttestation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,39 @@ import type {
 
 export namespace GovernanceCouncil {
   export type PropertyKeys =
-    | 'authorityLevel'
-    | 'councilId'
+    | 'canonicalTargetId'
+    | 'councilLevel'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isActive'
     | 'lastConvenedAt'
     | 'memberCount'
+    | 'ontologyVerificationState'
     | 'quorumThreshold'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly attestations: CbdCattestation.ObjectSet;
+    readonly councils: CbdcAttestation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthorityLevel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authorityLevel: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CouncilId'
+     *   display name: 'CouncilLevel'
      */
-    readonly councilId: $PropType['string'] | undefined;
+    readonly councilLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -80,6 +83,12 @@ export namespace GovernanceCouncil {
     /**
      *   property status: active
      *
+     *   display name: 'IsActive'
+     */
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LastConvenedAt'
      */
     readonly lastConvenedAt: $PropType['timestamp'] | undefined;
@@ -92,9 +101,21 @@ export namespace GovernanceCouncil {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'QuorumThreshold'
      */
     readonly quorumThreshold: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface GovernanceCouncil extends $ObjectTypeDefinition {
     strictProps: GovernanceCouncil.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GovernanceCouncil';
-    description: 'A governance body with tiered authority levels that approves treasury actions including CBDC activation.';
+    description: 'A governance body responsible for approving CBDC activations and reserve policy changes under ADR-2607021800.';
     displayName: 'Governance Council';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface GovernanceCouncil extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      attestations: $ObjectMetadata.Link<CbdCattestation, true>;
+      councils: $ObjectMetadata.Link<CbdcAttestation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,15 @@ export interface GovernanceCouncil extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthorityLevel'
+       *   display name: 'CanonicalTargetId'
        */
-      authorityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CouncilId'
+       *   display name: 'CouncilLevel'
        */
-      councilId: $PropertyDef<'string', 'nullable', 'single'>;
+      councilLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,6 +224,12 @@ export interface GovernanceCouncil extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsActive'
+       */
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LastConvenedAt'
        */
       lastConvenedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -215,9 +242,21 @@ export interface GovernanceCouncil extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'QuorumThreshold'
        */
       quorumThreshold: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

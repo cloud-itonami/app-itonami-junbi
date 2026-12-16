@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-junbi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objReserveAsset = defineObject({
   apiName: "ReserveAsset",
   displayName: "Reserve Asset",
   pluralDisplayName: "Reserve Assets",
-  description: "A fiat-backed currency held in the etzhayyim reserve treasury, either on-chain (Tier 1) or CBDC (Tier 2).",
+  description: "A fiat-backed currency held in the etzhayyim reserve treasury (Tier 1 on-chain stablecoins or Tier 2 CBDC instruments).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    assetCode: str(),
+    assetSymbol: str(),
     issuerOrganization: str(),
     custodyTier: int(),
-    custodyMode: str(),
-    basketWeight: dbl(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    custodyAddress: str(),
+    reserveQuantity: dbl(),
+    isEgressPermitted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -115,64 +162,18 @@ export const objHakariBasketUnit = defineObject({
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    basketId: str(),
+    basketWeightJson: str(),
     totalWeight: dbl(),
-    referenceDate: ts(),
+    recalculatedAt: ts(),
     isTokenized: bool(),
-    valuationMethod: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCbdCattestation = defineObject({
-  apiName: "CbdCattestation",
-  displayName: "CBDC Attestation",
-  pluralDisplayName: "CBDC Attestations",
-  description: "An attestation record observed by the oracle for a CBDC reserve asset, used for intake and governance review.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    attestationId: str(),
-    cbdcCurrency: str(),
-    jurisdictionCode: str(),
-    observedAt: ts(),
-    isVerified: bool(),
-    operatorWalletRef: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGovernanceCouncil = defineObject({
-  apiName: "GovernanceCouncil",
-  displayName: "Governance Council",
-  pluralDisplayName: "Governance Councils",
-  description: "A governance body with tiered authority levels that approves treasury actions including CBDC activation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    councilId: str(),
-    authorityLevel: int(),
-    memberCount: int(),
-    quorumThreshold: int(),
-    lastConvenedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    basketVersion: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,22 +183,52 @@ export const objLedgerEntry = defineObject({
   apiName: "LedgerEntry",
   displayName: "Ledger Entry",
   pluralDisplayName: "Ledger Entrys",
-  description: "A double-entry accounting record maintained by the toritate sibling actor for reserve movements.",
+  description: "A single double-entry ledger record within the junbi treasury accounting system.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    entryId: str(),
     debitAccount: str(),
     creditAccount: str(),
     amount: dbl(),
     currencyCode: str(),
     postedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isBalanced: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCbdcAttestation = defineObject({
+  apiName: "CbdcAttestation",
+  displayName: "CBDC Attestation",
+  pluralDisplayName: "CBDC Attestations",
+  description: "An attestation record for a CBDC instrument (e-CNY or digital euro) submitted for governance review.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    cbdcIssuer: str(),
+    attestationDigest: str(),
+    jurisdictionCode: str(),
+    submittedAt: ts(),
+    isApproved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,21 +238,51 @@ export const objChainObservation = defineObject({
   apiName: "ChainObservation",
   displayName: "Chain Observation",
   pluralDisplayName: "Chain Observations",
-  description: "A read-only observation of Base L2 chain state captured through kotoba's injected ITransport.",
+  description: "A read-only observation of on-chain state captured via kotoba read+verify posture (no keys, no signing).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    observationId: str(),
     chainId: str(),
     blockNumber: int(),
+    observedBalance: dbl(),
     observedAt: ts(),
     isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objGovernanceCouncil = defineObject({
+  apiName: "GovernanceCouncil",
+  displayName: "Governance Council",
+  pluralDisplayName: "Governance Councils",
+  description: "A governance body responsible for approving CBDC activations and reserve policy changes under ADR-2607021800.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    councilLevel: int(),
+    memberCount: int(),
+    quorumThreshold: int(),
+    lastConvenedAt: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -230,7 +291,7 @@ export const objChainObservation = defineObject({
 export const linkReserveAssetInBasket = defineLink({
   apiName: "reserveAssetInBasket",
   one: {
-    object: objReserveAsset,
+    object: objHakariBasketUnit,
     metadata: {
       apiName: "basketUnits",
       displayName: "basketUnits",
@@ -239,21 +300,7 @@ export const linkReserveAssetInBasket = defineLink({
     },
   },
   toMany: {
-    object: objHakariBasketUnit,
-    metadata: {
-      apiName: "constituentAssets",
-      displayName: "constituentAssets",
-      pluralDisplayName: "constituentAssets",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkCbdcAttestationForAsset = defineLink({
-  apiName: "cbdcAttestationForAsset",
-  one: {
-    object: objCbdCattestation,
+    object: objReserveAsset,
     metadata: {
       apiName: "reserveAssets",
       displayName: "reserveAssets",
@@ -261,54 +308,13 @@ export const linkCbdcAttestationForAsset = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objReserveAsset,
-    metadata: {
-      apiName: "attestations",
-      displayName: "attestations",
-      pluralDisplayName: "attestations",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCouncilOverseesAttestation = defineLink({
-  apiName: "councilOverseesAttestation",
-  one: {
-    object: objGovernanceCouncil,
-    metadata: {
-      apiName: "attestations",
-      displayName: "attestations",
-      pluralDisplayName: "attestations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCbdCattestation,
-    metadata: {
-      apiName: "overseeingCouncil",
-      displayName: "overseeingCouncil",
-      pluralDisplayName: "overseeingCouncil",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkLedgerEntryForAsset = defineLink({
-  apiName: "ledgerEntryForAsset",
+export const linkLedgerEntryForReserveAsset = defineLink({
+  apiName: "ledgerEntryForReserveAsset",
   one: {
     object: objLedgerEntry,
-    metadata: {
-      apiName: "reserveAssets",
-      displayName: "reserveAssets",
-      pluralDisplayName: "reserveAssets",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objReserveAsset,
     metadata: {
       apiName: "ledgerEntries",
       displayName: "ledgerEntries",
@@ -316,100 +322,144 @@ export const linkLedgerEntryForAsset = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objReserveAsset,
+    metadata: {
+      apiName: "reserveAssetsRef2",
+      displayName: "reserveAssetsRef2",
+      pluralDisplayName: "reserveAssetsRef2",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkChainObservationOfAsset = defineLink({
-  apiName: "chainObservationOfAsset",
+export const linkCbdcAttestationForReserveAsset = defineLink({
+  apiName: "cbdcAttestationForReserveAsset",
   one: {
-    object: objChainObservation,
+    object: objCbdcAttestation,
     metadata: {
-      apiName: "reserveAssets",
-      displayName: "reserveAssets",
-      pluralDisplayName: "reserveAssets",
+      apiName: "cbdcAttestations",
+      displayName: "cbdcAttestations",
+      pluralDisplayName: "cbdcAttestations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objReserveAsset,
     metadata: {
-      apiName: "observations",
-      displayName: "observations",
-      pluralDisplayName: "observations",
+      apiName: "reserveAssetsRef3",
+      displayName: "reserveAssetsRef3",
+      pluralDisplayName: "reserveAssetsRef3",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkChainObservationForReserveAsset = defineLink({
+  apiName: "chainObservationForReserveAsset",
+  one: {
+    object: objChainObservation,
+    metadata: {
+      apiName: "chainObservations",
+      displayName: "chainObservations",
+      pluralDisplayName: "chainObservations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objReserveAsset,
+    metadata: {
+      apiName: "reserveAssetsRef4",
+      displayName: "reserveAssetsRef4",
+      pluralDisplayName: "reserveAssetsRef4",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGovernanceCouncilApprovesCbdcAttestation = defineLink({
+  apiName: "governanceCouncilApprovesCbdcAttestation",
+  one: {
+    object: objGovernanceCouncil,
+    metadata: {
+      apiName: "councils",
+      displayName: "councils",
+      pluralDisplayName: "councils",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCbdcAttestation,
+    metadata: {
+      apiName: "cbdcAttestations",
+      displayName: "cbdcAttestations",
+      pluralDisplayName: "cbdcAttestations",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "junbiReserveTreasuryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "junbiReserveTreasuryGovernedRecords",
+      displayName: "junbiReserveTreasuryGovernedRecords",
+      pluralDisplayName: "junbiReserveTreasuryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objReserveAsset,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "junbiReserveTreasuryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "junbiReserveTreasuryDomainItems",
+      displayName: "junbiReserveTreasuryDomainItems",
+      pluralDisplayName: "junbiReserveTreasuryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objReserveAsset,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterReserveAsset = defineCreateObjectAction({
   objectType: objReserveAsset,
   apiName: "register-reserve-asset",
   displayName: "Register Reserve Asset",
-  description: "Register a new fiat-backed currency into the reserve treasury with custody tier and basket weight assignment.",
+  description: "Register a new fiat-backed currency into the etzhayyim reserve treasury with custody tier and issuer metadata.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    assetCode: reqStr(),
+    assetSymbol: reqStr(),
     issuerOrganization: reqStr(),
     custodyTier: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionIntakeCbdcAttestation = defineCreateObjectAction({
-  objectType: objCbdCattestation,
-  apiName: "intake-cbdc-attestation",
-  displayName: "Intake CBDC Attestation",
-  description: "Record an oracle-observed CBDC attestation for a Tier 2 reserve asset, triggering governance review.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    attestationId: reqStr(),
-    cbdcCurrency: reqStr(),
-    jurisdictionCode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionApproveCbdcActivation = defineCreateObjectAction({
-  objectType: objGovernanceCouncil,
-  apiName: "approve-cbdc-activation",
-  displayName: "Approve CBDC Activation",
-  description: "Record a Council Lv7+ unanimous vote authorizing actual e-CNY activation for a jurisdiction.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    councilId: reqStr(),
-    authorityLevel: reqInt(),
-    memberCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPostLedgerEntry = defineCreateObjectAction({
-  objectType: objLedgerEntry,
-  apiName: "post-ledger-entry",
-  displayName: "Post Ledger Entry",
-  description: "Create a double-entry ledger record for a reserve movement, delegated to the toritate sibling actor.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    entryId: reqStr(),
-    debitAccount: reqStr(),
-    creditAccount: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -422,13 +472,89 @@ export const actionRecalculateBasketWeight = defineCreateObjectAction({
   objectType: objHakariBasketUnit,
   apiName: "recalculate-basket-weight",
   displayName: "Recalculate Basket Weight",
-  description: "Recompute the HAKARI basket total weight and valuation based on current reserve asset holdings.",
+  description: "Recalculate the SDR-style weight distribution across all reserve assets in the HAKARI basket.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    basketId: reqStr(),
+    basketWeightJson: reqStr(),
     totalWeight: reqDbl(),
-    referenceDate: reqTs(),
+    recalculatedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPostLedgerEntry = defineCreateObjectAction({
+  objectType: objLedgerEntry,
+  apiName: "post-ledger-entry",
+  displayName: "Post Ledger Entry",
+  description: "Post a balanced double-entry record to the junbi treasury ledger.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    debitAccount: reqStr(),
+    creditAccount: reqStr(),
+    amount: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionIntakeCbdcAttestation = defineCreateObjectAction({
+  objectType: objCbdcAttestation,
+  apiName: "intake-cbdc-attestation",
+  displayName: "Intake CBDC Attestation",
+  description: "Submit a CBDC instrument attestation for governance review with execution mode and jurisdiction binding.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    cbdcIssuer: reqStr(),
+    attestationDigest: reqStr(),
+    jurisdictionCode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionApproveCbdcActivation = defineCreateObjectAction({
+  objectType: objCbdcAttestation,
+  apiName: "approve-cbdc-activation",
+  displayName: "Approve CBDC Activation",
+  description: "Approve a CBDC attestation for activation, requiring council Lv7+ unanimity per ADR-2607021800.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    cbdcIssuer: reqStr(),
+    attestationDigest: reqStr(),
+    jurisdictionCode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCaptureChainObservation = defineCreateObjectAction({
+  objectType: objChainObservation,
+  apiName: "capture-chain-observation",
+  displayName: "Capture Chain Observation",
+  description: "Record a read-only on-chain state observation via kotoba read+verify posture.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    chainId: reqStr(),
+    blockNumber: reqInt(),
+    observedBalance: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

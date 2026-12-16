@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveCbdcActivation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    authorityLevel: {
-      displayName: 'AuthorityLevel';
+    attestationDigest: {
+      displayName: 'AttestationDigest';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
-    councilId: {
-      displayName: 'CouncilId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cbdcIssuer: {
+      displayName: 'CbdcIssuer';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,23 +59,35 @@ export namespace approveCbdcActivation {
       nullable: false;
       type: 'string';
     };
-    lastConvenedAt: {
-      displayName: 'LastConvenedAt';
+    isApproved: {
+      displayName: 'IsApproved';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    jurisdictionCode: {
+      displayName: 'JurisdictionCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    submittedAt: {
+      displayName: 'SubmittedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    memberCount: {
-      displayName: 'MemberCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    quorumThreshold: {
-      displayName: 'QuorumThreshold';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,14 @@ export namespace approveCbdcActivation {
   };
 
   /**
-   * Record a Council Lv7+ unanimous vote authorizing actual e-CNY activation for a jurisdiction.
+   * Approve a CBDC attestation for activation, requiring council Lv7+ unanimity per ADR-2607021800.
    */
   export interface Params {
-    readonly authorityLevel: ActionParam.PrimitiveType<'integer'>;
+    readonly attestationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly councilId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cbdcIssuer: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +123,15 @@ export namespace approveCbdcActivation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastConvenedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly memberCount: ActionParam.PrimitiveType<'integer'>;
+    readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly quorumThreshold?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace approveCbdcActivation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a Council Lv7+ unanimous vote authorizing actual e-CNY activation for a jurisdiction.
+     * Approve a CBDC attestation for activation, requiring council Lv7+ unanimity per ADR-2607021800.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveCbdcActivation.Params,
@@ -132,32 +156,35 @@ export namespace approveCbdcActivation {
 }
 
 /**
- * Record a Council Lv7+ unanimous vote authorizing actual e-CNY activation for a jurisdiction.
+ * Approve a CBDC attestation for activation, requiring council Lv7+ unanimity per ADR-2607021800.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} authorityLevel
- * @param {ActionParam.PrimitiveType<"string">} councilId
+ * @param {ActionParam.PrimitiveType<"string">} attestationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cbdcIssuer
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastConvenedAt]
- * @param {ActionParam.PrimitiveType<"integer">} memberCount
- * @param {ActionParam.PrimitiveType<"integer">} [quorumThreshold]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
+ * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface approveCbdcActivation extends ActionDefinition<approveCbdcActivation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveCbdcActivation';
-    description: 'Record a Council Lv7+ unanimous vote authorizing actual e-CNY activation for a jurisdiction.';
+    description: 'Approve a CBDC attestation for activation, requiring council Lv7+ unanimity per ADR-2607021800.';
     displayName: 'Approve CBDC Activation';
     modifiedEntities: {
-      GovernanceCouncil: {
+      CbdcAttestation: {
         created: true;
         modified: false;
       };

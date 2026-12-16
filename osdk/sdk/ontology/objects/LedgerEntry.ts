@@ -18,21 +18,24 @@ import type {
 export namespace LedgerEntry {
   export type PropertyKeys =
     | 'amount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'creditAccount'
     | 'currencyCode'
     | 'debitAccount'
     | 'egressPermitted'
     | 'entityId'
-    | 'entryId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isBalanced'
+    | 'ontologyVerificationState'
     | 'postedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reserveAssets: ReserveAsset.ObjectSet;
+    readonly ledgerEntries: ReserveAsset.ObjectSet;
   }
 
   export interface Props {
@@ -42,6 +45,12 @@ export namespace LedgerEntry {
      *   display name: 'Amount'
      */
     readonly amount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,12 +90,6 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
-     */
-    readonly entryId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -99,9 +102,27 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
+     *   display name: 'IsBalanced'
+     */
+    readonly isBalanced: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PostedAt'
      */
     readonly postedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     strictProps: LedgerEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LedgerEntry';
-    description: 'A double-entry accounting record maintained by the toritate sibling actor for reserve movements.';
+    description: 'A single double-entry ledger record within the junbi treasury accounting system.';
     displayName: 'Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -153,13 +174,13 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reserveAssets: $ObjectMetadata.Link<ReserveAsset, true>;
+      ledgerEntries: $ObjectMetadata.Link<ReserveAsset, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,6 +192,12 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
        *   display name: 'Amount'
        */
       amount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,12 +237,6 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
-       */
-      entryId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -228,9 +249,27 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsBalanced'
+       */
+      isBalanced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PostedAt'
        */
       postedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

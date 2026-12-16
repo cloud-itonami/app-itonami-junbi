@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recalculateBasketWeight {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    basketId: {
-      displayName: 'BasketId';
+    basketVersion: {
+      displayName: 'BasketVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    basketWeightJson: {
+      displayName: 'BasketWeightJson';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,11 +65,23 @@ export namespace recalculateBasketWeight {
       nullable: true;
       type: 'boolean';
     };
-    referenceDate: {
-      displayName: 'ReferenceDate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recalculatedAt: {
+      displayName: 'RecalculatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     totalWeight: {
       displayName: 'TotalWeight';
@@ -77,19 +101,17 @@ export namespace recalculateBasketWeight {
       nullable: false;
       type: 'string';
     };
-    valuationMethod: {
-      displayName: 'ValuationMethod';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Recompute the HAKARI basket total weight and valuation based on current reserve asset holdings.
+   * Recalculate the SDR-style weight distribution across all reserve assets in the HAKARI basket.
    */
   export interface Params {
-    readonly basketId: ActionParam.PrimitiveType<'string'>;
+    readonly basketVersion?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly basketWeightJson: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,21 +125,23 @@ export namespace recalculateBasketWeight {
 
     readonly isTokenized?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly referenceDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recalculatedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalWeight: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly valuationMethod?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recompute the HAKARI basket total weight and valuation based on current reserve asset holdings.
+     * Recalculate the SDR-style weight distribution across all reserve assets in the HAKARI basket.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recalculateBasketWeight.Params,
@@ -132,29 +156,32 @@ export namespace recalculateBasketWeight {
 }
 
 /**
- * Recompute the HAKARI basket total weight and valuation based on current reserve asset holdings.
+ * Recalculate the SDR-style weight distribution across all reserve assets in the HAKARI basket.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} basketId
+ * @param {ActionParam.PrimitiveType<"integer">} [basketVersion]
+ * @param {ActionParam.PrimitiveType<"string">} basketWeightJson
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isTokenized]
- * @param {ActionParam.PrimitiveType<"timestamp">} referenceDate
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} recalculatedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} totalWeight
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [valuationMethod]
  */
 export interface recalculateBasketWeight extends ActionDefinition<recalculateBasketWeight.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recalculateBasketWeight';
-    description: 'Recompute the HAKARI basket total weight and valuation based on current reserve asset holdings.';
+    description: 'Recalculate the SDR-style weight distribution across all reserve assets in the HAKARI basket.';
     displayName: 'Recalculate Basket Weight';
     modifiedEntities: {
       HakariBasketUnit: {

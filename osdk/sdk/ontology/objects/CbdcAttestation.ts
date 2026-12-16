@@ -16,40 +16,47 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CbdCattestation {
+export namespace CbdcAttestation {
   export type PropertyKeys =
-    | 'attestationId'
-    | 'cbdcCurrency'
+    | 'attestationDigest'
+    | 'canonicalTargetId'
+    | 'cbdcIssuer'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
+    | 'isApproved'
     | 'jurisdictionCode'
-    | 'observedAt'
-    | 'operatorWalletRef'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly overseeingCouncil: $SingleLinkAccessor<GovernanceCouncil>;
-    readonly reserveAssets: ReserveAsset.ObjectSet;
+    readonly cbdcAttestations: $SingleLinkAccessor<GovernanceCouncil>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationId'
+     *   display name: 'AttestationDigest'
      */
-    readonly attestationId: $PropType['string'] | undefined;
+    readonly attestationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CbdcCurrency'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cbdcCurrency: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CbdcIssuer'
+     */
+    readonly cbdcIssuer: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,9 +90,9 @@ export namespace CbdCattestation {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsApproved'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +102,21 @@ export namespace CbdCattestation {
     /**
      *   property status: active
      *
-     *   display name: 'ObservedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly observedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperatorWalletRef'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly operatorWalletRef: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmittedAt'
+     */
+    readonly submittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -119,34 +132,34 @@ export namespace CbdCattestation {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CbdCattestation, CbdCattestation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<CbdcAttestation, CbdcAttestation.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CbdCattestation.Props = keyof CbdCattestation.Props,
-  > = $Osdk.Instance<CbdCattestation, OPTIONS, K>;
+    K extends keyof CbdcAttestation.Props = keyof CbdcAttestation.Props,
+  > = $Osdk.Instance<CbdcAttestation, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CbdCattestation.Props = keyof CbdCattestation.Props,
+    K extends keyof CbdcAttestation.Props = keyof CbdcAttestation.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CbdCattestation extends $ObjectTypeDefinition {
+export interface CbdcAttestation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CbdCattestation';
+  apiName: 'CbdcAttestation';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CbdCattestation.ObjectSet;
-    props: CbdCattestation.Props;
-    linksType: CbdCattestation.Links;
-    strictProps: CbdCattestation.StrictProps;
+    objectSet: CbdcAttestation.ObjectSet;
+    props: CbdcAttestation.Props;
+    linksType: CbdcAttestation.Links;
+    strictProps: CbdcAttestation.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'CbdCattestation';
-    description: 'An attestation record observed by the oracle for a CBDC reserve asset, used for intake and governance review.';
+    apiName: 'CbdcAttestation';
+    description: 'An attestation record for a CBDC instrument (e-CNY or digital euro) submitted for governance review.';
     displayName: 'CBDC Attestation';
     icon: {
       type: 'blueprint';
@@ -155,14 +168,13 @@ export interface CbdCattestation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      overseeingCouncil: $ObjectMetadata.Link<GovernanceCouncil, false>;
-      reserveAssets: $ObjectMetadata.Link<ReserveAsset, true>;
+      cbdcAttestations: $ObjectMetadata.Link<GovernanceCouncil, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,15 +183,21 @@ export interface CbdCattestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationId'
+       *   display name: 'AttestationDigest'
        */
-      attestationId: $PropertyDef<'string', 'nullable', 'single'>;
+      attestationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CbdcCurrency'
+       *   display name: 'CanonicalTargetId'
        */
-      cbdcCurrency: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CbdcIssuer'
+       */
+      cbdcIssuer: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,9 +231,9 @@ export interface CbdCattestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsApproved'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +243,21 @@ export interface CbdCattestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ObservedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperatorWalletRef'
+       *   display name: 'RepositoryAnchorId'
        */
-      operatorWalletRef: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmittedAt'
+       */
+      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,7 +271,7 @@ export interface CbdCattestation extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.CbdCattestation';
+    rid: 'ri.CbdcAttestation';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -255,13 +279,13 @@ export interface CbdCattestation extends $ObjectTypeDefinition {
   };
 }
 
-export const CbdCattestation = {
+export const CbdcAttestation = {
   type: 'object',
-  apiName: 'CbdCattestation',
+  apiName: 'CbdcAttestation',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CbdCattestation',
+    rid: 'ri.CbdcAttestation',
   },
-} satisfies CbdCattestation & { internalDoNotUseMetadata: { rid: string } } as CbdCattestation;
+} satisfies CbdcAttestation & { internalDoNotUseMetadata: { rid: string } } as CbdcAttestation;
