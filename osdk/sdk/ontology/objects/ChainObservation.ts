@@ -18,6 +18,7 @@ import type {
 export namespace ChainObservation {
   export type PropertyKeys =
     | 'blockNumber'
+    | 'canonicalTargetId'
     | 'chainId'
     | 'createdAt'
     | 'egressPermitted'
@@ -25,13 +26,15 @@ export namespace ChainObservation {
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
-    | 'observationId'
     | 'observedAt'
+    | 'observedBalance'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly reserveAssets: ReserveAsset.ObjectSet;
+    readonly chainObservations: ReserveAsset.ObjectSet;
   }
 
   export interface Props {
@@ -41,6 +44,12 @@ export namespace ChainObservation {
      *   display name: 'BlockNumber'
      */
     readonly blockNumber: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +95,27 @@ export namespace ChainObservation {
     /**
      *   property status: active
      *
-     *   display name: 'ObservationId'
-     */
-    readonly observationId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ObservedAt'
      */
     readonly observedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservedBalance'
+     */
+    readonly observedBalance: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface ChainObservation extends $ObjectTypeDefinition {
     strictProps: ChainObservation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ChainObservation';
-    description: "A read-only observation of Base L2 chain state captured through kotoba's injected ITransport.";
+    description: 'A read-only observation of on-chain state captured via kotoba read+verify posture (no keys, no signing).';
     displayName: 'Chain Observation';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface ChainObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reserveAssets: $ObjectMetadata.Link<ReserveAsset, true>;
+      chainObservations: $ObjectMetadata.Link<ReserveAsset, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,6 +185,12 @@ export interface ChainObservation extends $ObjectTypeDefinition {
        *   display name: 'BlockNumber'
        */
       blockNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +236,27 @@ export interface ChainObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ObservationId'
-       */
-      observationId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ObservedAt'
        */
       observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservedBalance'
+       */
+      observedBalance: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace intakeCbdcAttestation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationId: {
-      displayName: 'AttestationId';
+    attestationDigest: {
+      displayName: 'AttestationDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    cbdcCurrency: {
-      displayName: 'CbdcCurrency';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cbdcIssuer: {
+      displayName: 'CbdcIssuer';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,8 +59,8 @@ export namespace intakeCbdcAttestation {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    isApproved: {
+      displayName: 'IsApproved';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -65,17 +71,23 @@ export namespace intakeCbdcAttestation {
       nullable: false;
       type: 'string';
     };
-    observedAt: {
-      displayName: 'ObservedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    operatorWalletRef: {
-      displayName: 'OperatorWalletRef';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    submittedAt: {
+      displayName: 'SubmittedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +104,14 @@ export namespace intakeCbdcAttestation {
   };
 
   /**
-   * Record an oracle-observed CBDC attestation for a Tier 2 reserve asset, triggering governance review.
+   * Submit a CBDC instrument attestation for governance review with execution mode and jurisdiction binding.
    */
   export interface Params {
-    readonly attestationId: ActionParam.PrimitiveType<'string'>;
+    readonly attestationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly cbdcCurrency: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cbdcIssuer: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,13 +123,15 @@ export namespace intakeCbdcAttestation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly observedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly operatorWalletRef?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace intakeCbdcAttestation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record an oracle-observed CBDC attestation for a Tier 2 reserve asset, triggering governance review.
+     * Submit a CBDC instrument attestation for governance review with execution mode and jurisdiction binding.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: intakeCbdcAttestation.Params,
@@ -140,33 +156,35 @@ export namespace intakeCbdcAttestation {
 }
 
 /**
- * Record an oracle-observed CBDC attestation for a Tier 2 reserve asset, triggering governance review.
+ * Submit a CBDC instrument attestation for governance review with execution mode and jurisdiction binding.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} attestationId
- * @param {ActionParam.PrimitiveType<"string">} cbdcCurrency
+ * @param {ActionParam.PrimitiveType<"string">} attestationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cbdcIssuer
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
  * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
- * @param {ActionParam.PrimitiveType<"timestamp">} [observedAt]
- * @param {ActionParam.PrimitiveType<"string">} [operatorWalletRef]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface intakeCbdcAttestation extends ActionDefinition<intakeCbdcAttestation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'intakeCbdcAttestation';
-    description: 'Record an oracle-observed CBDC attestation for a Tier 2 reserve asset, triggering governance review.';
+    description: 'Submit a CBDC instrument attestation for governance review with execution mode and jurisdiction binding.';
     displayName: 'Intake CBDC Attestation';
     modifiedEntities: {
-      CbdCattestation: {
+      CbdcAttestation: {
         created: true;
         modified: false;
       };

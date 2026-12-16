@@ -1,5 +1,6 @@
 export {
   approveCbdcActivation,
+  captureChainObservation,
   intakeCbdcAttestation,
   postLedgerEntry,
   recalculateBasketWeight,
@@ -11,11 +12,13 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  CbdCattestation,
+  CbdcAttestation,
   ChainObservation,
+  RepositoryAnchor,
   GovernanceCouncil,
   HakariBasketUnit,
   LedgerEntry,
+  SekaiShushuDomain,
   ReserveAsset,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

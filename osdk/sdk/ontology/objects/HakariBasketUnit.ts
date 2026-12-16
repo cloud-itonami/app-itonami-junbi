@@ -17,30 +17,45 @@ import type {
 
 export namespace HakariBasketUnit {
   export type PropertyKeys =
-    | 'basketId'
+    | 'basketVersion'
+    | 'basketWeightJson'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isTokenized'
-    | 'referenceDate'
+    | 'ontologyVerificationState'
+    | 'recalculatedAt'
+    | 'repositoryAnchorId'
     | 'totalWeight'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'valuationMethod';
+    | 'validationDigest';
 
   export interface Links {
-    readonly constituentAssets: $SingleLinkAccessor<ReserveAsset>;
+    readonly basketUnits: ReserveAsset.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BasketId'
+     *   display name: 'BasketVersion'
      */
-    readonly basketId: $PropType['string'] | undefined;
+    readonly basketVersion: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BasketWeightJson'
+     */
+    readonly basketWeightJson: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +95,21 @@ export namespace HakariBasketUnit {
     /**
      *   property status: active
      *
-     *   display name: 'ReferenceDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly referenceDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecalculatedAt'
+     */
+    readonly recalculatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +128,6 @@ export namespace HakariBasketUnit {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ValuationMethod'
-     */
-    readonly valuationMethod: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,13 +167,13 @@ export interface HakariBasketUnit extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      constituentAssets: $ObjectMetadata.Link<ReserveAsset, false>;
+      basketUnits: $ObjectMetadata.Link<ReserveAsset, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,21 @@ export interface HakariBasketUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BasketId'
+       *   display name: 'BasketVersion'
        */
-      basketId: $PropertyDef<'string', 'nullable', 'single'>;
+      basketVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BasketWeightJson'
+       */
+      basketWeightJson: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +236,21 @@ export interface HakariBasketUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReferenceDate'
+       *   display name: 'OntologyVerificationState'
        */
-      referenceDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecalculatedAt'
+       */
+      recalculatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +269,6 @@ export interface HakariBasketUnit extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ValuationMethod'
-       */
-      valuationMethod: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.HakariBasketUnit';
     status: 'ACTIVE';

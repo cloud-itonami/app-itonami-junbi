@@ -2,9 +2,11 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { HakariBasketUnit } from './HakariBasketUnit.js';
-import type { CbdCattestation } from './CbdCattestation.js';
 import type { LedgerEntry } from './LedgerEntry.js';
+import type { CbdcAttestation } from './CbdcAttestation.js';
 import type { ChainObservation } from './ChainObservation.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,40 +22,45 @@ import type {
 
 export namespace ReserveAsset {
   export type PropertyKeys =
-    | 'assetCode'
-    | 'basketWeight'
+    | 'assetSymbol'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'custodyMode'
+    | 'custodyAddress'
     | 'custodyTier'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isEgressPermitted'
     | 'issuerOrganization'
-    | 'lastVerifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'reserveQuantity'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly attestations: $SingleLinkAccessor<CbdCattestation>;
-    readonly basketUnits: HakariBasketUnit.ObjectSet;
-    readonly ledgerEntries: $SingleLinkAccessor<LedgerEntry>;
-    readonly observations: $SingleLinkAccessor<ChainObservation>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly reserveAssets: $SingleLinkAccessor<HakariBasketUnit>;
+    readonly reserveAssetsRef2: $SingleLinkAccessor<LedgerEntry>;
+    readonly reserveAssetsRef3: $SingleLinkAccessor<CbdcAttestation>;
+    readonly reserveAssetsRef4: $SingleLinkAccessor<ChainObservation>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetCode'
+     *   display name: 'AssetSymbol'
      */
-    readonly assetCode: $PropType['string'] | undefined;
+    readonly assetSymbol: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BasketWeight'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly basketWeight: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,9 +70,9 @@ export namespace ReserveAsset {
     /**
      *   property status: active
      *
-     *   display name: 'CustodyMode'
+     *   display name: 'CustodyAddress'
      */
-    readonly custodyMode: $PropType['string'] | undefined;
+    readonly custodyAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,15 +106,33 @@ export namespace ReserveAsset {
     /**
      *   property status: active
      *
+     *   display name: 'IsEgressPermitted'
+     */
+    readonly isEgressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'IssuerOrganization'
      */
     readonly issuerOrganization: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReserveQuantity'
+     */
+    readonly reserveQuantity: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -150,7 +175,7 @@ export interface ReserveAsset extends $ObjectTypeDefinition {
     strictProps: ReserveAsset.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ReserveAsset';
-    description: 'A fiat-backed currency held in the etzhayyim reserve treasury, either on-chain (Tier 1) or CBDC (Tier 2).';
+    description: 'A fiat-backed currency held in the etzhayyim reserve treasury (Tier 1 on-chain stablecoins or Tier 2 CBDC instruments).';
     displayName: 'Reserve Asset';
     icon: {
       type: 'blueprint';
@@ -159,16 +184,18 @@ export interface ReserveAsset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      attestations: $ObjectMetadata.Link<CbdCattestation, false>;
-      basketUnits: $ObjectMetadata.Link<HakariBasketUnit, true>;
-      ledgerEntries: $ObjectMetadata.Link<LedgerEntry, false>;
-      observations: $ObjectMetadata.Link<ChainObservation, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      reserveAssets: $ObjectMetadata.Link<HakariBasketUnit, false>;
+      reserveAssetsRef2: $ObjectMetadata.Link<LedgerEntry, false>;
+      reserveAssetsRef3: $ObjectMetadata.Link<CbdcAttestation, false>;
+      reserveAssetsRef4: $ObjectMetadata.Link<ChainObservation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,15 +204,15 @@ export interface ReserveAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssetCode'
+       *   display name: 'AssetSymbol'
        */
-      assetCode: $PropertyDef<'string', 'nullable', 'single'>;
+      assetSymbol: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BasketWeight'
+       *   display name: 'CanonicalTargetId'
        */
-      basketWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +222,9 @@ export interface ReserveAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CustodyMode'
+       *   display name: 'CustodyAddress'
        */
-      custodyMode: $PropertyDef<'string', 'nullable', 'single'>;
+      custodyAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,15 +258,33 @@ export interface ReserveAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsEgressPermitted'
+       */
+      isEgressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'IssuerOrganization'
        */
       issuerOrganization: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReserveQuantity'
+       */
+      reserveQuantity: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

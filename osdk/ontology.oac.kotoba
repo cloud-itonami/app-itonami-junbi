@@ -6,111 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-junbi")
   (:iri-base "https://itonami.cloud/ns/junbi-reserve-treasury#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :junbi-reserve-treasury/ReserveAsset
     (:extends [:kotoba/Resource])
-    (:implements [:junbi-reserve-treasury/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :junbi-reserve-treasury/entityId)
-    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/assetCode :junbi-reserve-treasury/issuerOrganization :junbi-reserve-treasury/custodyTier :junbi-reserve-treasury/custodyMode :junbi-reserve-treasury/basketWeight :junbi-reserve-treasury/lastVerifiedAt])
-    (:invariant "custodyTier ∈ {1, 2} AND (custodyTier == 2 → basketWeight == 0)")
-    (:meaning "Enforces that every reserve asset has a valid custody tier and that CBDC assets always carry basket weight 0."))
+    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/assetSymbol :junbi-reserve-treasury/issuerOrganization :junbi-reserve-treasury/custodyTier :junbi-reserve-treasury/custodyAddress :junbi-reserve-treasury/reserveQuantity :junbi-reserve-treasury/isEgressPermitted])
+    (:invariant "reserveQuantity >= 0 AND isEgressPermitted matches Green-Cross ADR-2608130100 posture AND lastVerifiedAt is not null")
+    (:meaning "Enforces that every reserve asset has a valid issuer, custody tier, and verified attestation before inclusion in the HAKARI basket."))
 
   (class :junbi-reserve-treasury/HakariBasketUnit
     (:extends [:kotoba/Resource])
-    (:implements [:junbi-reserve-treasury/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :junbi-reserve-treasury/entityId)
-    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/basketId :junbi-reserve-treasury/totalWeight :junbi-reserve-treasury/referenceDate :junbi-reserve-treasury/isTokenized :junbi-reserve-treasury/valuationMethod])
-    (:invariant "isTokenized == false")
-    (:meaning "Guarantees HAKARI is never minted as a token per Charter Rider §2(b) / ADR-2605172100 Alt C."))
-
-  (class :junbi-reserve-treasury/CbdCattestation
-    (:extends [:kotoba/Resource])
-    (:implements [:junbi-reserve-treasury/DomainGovernedArtifact])
-    (:primary-key :junbi-reserve-treasury/entityId)
-    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/attestationId :junbi-reserve-treasury/cbdcCurrency :junbi-reserve-treasury/jurisdictionCode :junbi-reserve-treasury/observedAt :junbi-reserve-treasury/isVerified :junbi-reserve-treasury/operatorWalletRef])
-    (:invariant "authorityLevel >= 7 AND quorumThreshold == memberCount")
-    (:meaning "Ensures CBDC activation requires Council Lv7+ unanimity and per-jurisdiction legal analysis."))
-
-  (class :junbi-reserve-treasury/GovernanceCouncil
-    (:extends [:kotoba/Resource])
-    (:implements [:junbi-reserve-treasury/DomainGovernedArtifact])
-    (:primary-key :junbi-reserve-treasury/entityId)
-    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/councilId :junbi-reserve-treasury/authorityLevel :junbi-reserve-treasury/memberCount :junbi-reserve-treasury/quorumThreshold :junbi-reserve-treasury/lastConvenedAt])
-    (:invariant "debitAccount != null AND creditAccount != null AND amount > 0")
-    (:meaning "Enforces that every ledger entry has both a debit and credit account with matching amounts."))
+    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/basketWeightJson :junbi-reserve-treasury/totalWeight :junbi-reserve-treasury/recalculatedAt :junbi-reserve-treasury/isTokenized :junbi-reserve-treasury/basketVersion])
+    (:invariant "isTokenized == false AND totalWeight > 0 AND basketVersion is monotonically increasing")
+    (:meaning "Guarantees the HAKARI basket unit is never tokenized and maintains a valid weight distribution."))
 
   (class :junbi-reserve-treasury/LedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:junbi-reserve-treasury/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :junbi-reserve-treasury/entityId)
-    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/entryId :junbi-reserve-treasury/debitAccount :junbi-reserve-treasury/creditAccount :junbi-reserve-treasury/amount :junbi-reserve-treasury/currencyCode :junbi-reserve-treasury/postedAt])
-    (:invariant "isVerified == true AND chainId != null")
-    (:meaning "Guarantees chain observations pass kotoba read+verify posture with no keys or signing."))
+    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/debitAccount :junbi-reserve-treasury/creditAccount :junbi-reserve-treasury/amount :junbi-reserve-treasury/currencyCode :junbi-reserve-treasury/postedAt :junbi-reserve-treasury/isBalanced])
+    (:invariant "isBalanced == true AND debitAccount != creditAccount AND amount > 0")
+    (:meaning "Ensures double-entry balance and immutability of posted ledger records."))
+
+  (class :junbi-reserve-treasury/CbdcAttestation
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :junbi-reserve-treasury/entityId)
+    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/cbdcIssuer :junbi-reserve-treasury/attestationDigest :junbi-reserve-treasury/jurisdictionCode :junbi-reserve-treasury/submittedAt :junbi-reserve-treasury/isApproved])
+    (:invariant "isApproved implies executionMode in ['VALIDATE_ONLY', 'VALIDATE_AND_EXECUTE'] AND attestationDigest is non-empty")
+    (:meaning "Binds CBDC attestation approval to governance council authority and execution mode integrity."))
 
   (class :junbi-reserve-treasury/ChainObservation
     (:extends [:kotoba/Resource])
-    (:implements [:junbi-reserve-treasury/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :junbi-reserve-treasury/entityId)
-    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/observationId :junbi-reserve-treasury/chainId :junbi-reserve-treasury/blockNumber :junbi-reserve-treasury/observedAt :junbi-reserve-treasury/isVerified])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A read-only observation of Base L2 chain state captured through kotoba's injected ITransport."))
+    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/chainId :junbi-reserve-treasury/blockNumber :junbi-reserve-treasury/observedBalance :junbi-reserve-treasury/observedAt :junbi-reserve-treasury/isVerified])
+    (:invariant "blockNumber >= 0 AND observedAt <= now() AND isVerified == true")
+    (:meaning "Guarantees read-only posture — no keys, no signing — for all on-chain observations."))
+
+  (class :junbi-reserve-treasury/GovernanceCouncil
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :junbi-reserve-treasury/entityId)
+    (:required [:junbi-reserve-treasury/entityId :junbi-reserve-treasury/councilLevel :junbi-reserve-treasury/memberCount :junbi-reserve-treasury/quorumThreshold :junbi-reserve-treasury/lastConvenedAt :junbi-reserve-treasury/isActive])
+    (:invariant "isActive == true implies memberCount >= quorumThreshold AND councilLevel >= 1")
+    (:meaning "Enforces quorum and level requirements for CBDC activation decisions."))
 
   (relation :junbi-reserve-treasury/reserveAssetInBasket
-    (:from :junbi-reserve-treasury/ReserveAsset)
-    (:to :junbi-reserve-treasury/HakariBasketUnit)
-    (:foreign-key :junbi-reserve-treasury/entityId))
-
-  (relation :junbi-reserve-treasury/cbdcAttestationForAsset
-    (:from :junbi-reserve-treasury/CbdCattestation)
+    (:from :junbi-reserve-treasury/HakariBasketUnit)
     (:to :junbi-reserve-treasury/ReserveAsset)
     (:foreign-key :junbi-reserve-treasury/entityId))
 
-  (relation :junbi-reserve-treasury/councilOverseesAttestation
-    (:from :junbi-reserve-treasury/GovernanceCouncil)
-    (:to :junbi-reserve-treasury/CbdCattestation)
-    (:foreign-key :junbi-reserve-treasury/entityId))
-
-  (relation :junbi-reserve-treasury/ledgerEntryForAsset
+  (relation :junbi-reserve-treasury/ledgerEntryForReserveAsset
     (:from :junbi-reserve-treasury/LedgerEntry)
     (:to :junbi-reserve-treasury/ReserveAsset)
     (:foreign-key :junbi-reserve-treasury/entityId))
 
-  (relation :junbi-reserve-treasury/chainObservationOfAsset
+  (relation :junbi-reserve-treasury/cbdcAttestationForReserveAsset
+    (:from :junbi-reserve-treasury/CbdcAttestation)
+    (:to :junbi-reserve-treasury/ReserveAsset)
+    (:foreign-key :junbi-reserve-treasury/entityId))
+
+  (relation :junbi-reserve-treasury/chainObservationForReserveAsset
     (:from :junbi-reserve-treasury/ChainObservation)
     (:to :junbi-reserve-treasury/ReserveAsset)
     (:foreign-key :junbi-reserve-treasury/entityId))
+
+  (relation :junbi-reserve-treasury/governanceCouncilApprovesCbdcAttestation
+    (:from :junbi-reserve-treasury/GovernanceCouncil)
+    (:to :junbi-reserve-treasury/CbdcAttestation)
+    (:foreign-key :junbi-reserve-treasury/entityId))
+
+  (cross-relation :junbi-reserve-treasury/junbiReserveTreasuryToRepositoryAnchor
+    (:from :junbi-reserve-treasury/ReserveAsset)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :junbi-reserve-treasury/repositoryAnchorId))
+
+  (cross-relation :junbi-reserve-treasury/junbiReserveTreasuryToCanonicalParent
+    (:from :junbi-reserve-treasury/ReserveAsset)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :junbi-reserve-treasury/canonicalTargetId))
 
   (action :junbi-reserve-treasury/register-reserve-asset
     (:target :junbi-reserve-treasury/ReserveAsset)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new fiat-backed currency into the reserve treasury with custody tier and basket weight assignment."))
-
-  (action :junbi-reserve-treasury/intake-cbdc-attestation
-    (:target :junbi-reserve-treasury/CbdCattestation)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Record an oracle-observed CBDC attestation for a Tier 2 reserve asset, triggering governance review."))
-
-  (action :junbi-reserve-treasury/approve-cbdc-activation
-    (:target :junbi-reserve-treasury/GovernanceCouncil)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Record a Council Lv7+ unanimous vote authorizing actual e-CNY activation for a jurisdiction."))
-
-  (action :junbi-reserve-treasury/post-ledger-entry
-    (:target :junbi-reserve-treasury/LedgerEntry)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Create a double-entry ledger record for a reserve movement, delegated to the toritate sibling actor."))
+    (:meaning "Register a new fiat-backed currency into the etzhayyim reserve treasury with custody tier and issuer metadata."))
 
   (action :junbi-reserve-treasury/recalculate-basket-weight
     (:target :junbi-reserve-treasury/HakariBasketUnit)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recompute the HAKARI basket total weight and valuation based on current reserve asset holdings."))
+    (:meaning "Recalculate the SDR-style weight distribution across all reserve assets in the HAKARI basket."))
+
+  (action :junbi-reserve-treasury/post-ledger-entry
+    (:target :junbi-reserve-treasury/LedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Post a balanced double-entry record to the junbi treasury ledger."))
+
+  (action :junbi-reserve-treasury/intake-cbdc-attestation
+    (:target :junbi-reserve-treasury/CbdcAttestation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a CBDC instrument attestation for governance review with execution mode and jurisdiction binding."))
+
+  (action :junbi-reserve-treasury/approve-cbdc-activation
+    (:target :junbi-reserve-treasury/CbdcAttestation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approve a CBDC attestation for activation, requiring council Lv7+ unanimity per ADR-2607021800."))
+
+  (action :junbi-reserve-treasury/capture-chain-observation
+    (:target :junbi-reserve-treasury/ChainObservation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a read-only on-chain state observation via kotoba read+verify posture."))
 
 )
